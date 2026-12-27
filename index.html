@@ -13,10 +13,9 @@
     }
     .sticky-col-1 { position: sticky; left: 0; z-index: 20; }
     .sticky-col-2 { position: sticky; left: 110px; z-index: 20; }
-    .sticky-header-row th { position: sticky; top: var(--sticky-header-top, 0px); z-index: 35; }
-    .sticky-header-1 { position: sticky; left: 0; top: var(--sticky-header-top, 0px); z-index: 45 !important; }
-    .sticky-header-2 { position: sticky; left: 110px; top: var(--sticky-header-top, 0px); z-index: 45 !important; }
-    .sticky-scrollbar-bar { position: sticky; top: 0; z-index: 40; }
+    .sticky-dock { position: sticky; top: 0; z-index: 40; background: #ffffff; border-top-left-radius: 1rem; border-top-right-radius: 1rem; box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14); }
+    .header-scroll-sync { overflow-x: hidden; overflow-y: hidden; }
+    .header-scroll-sync::-webkit-scrollbar { display: none; }
     .top-scrollbar { overflow-x: auto; overflow-y: hidden; height: 14px; }
     .top-scrollbar::-webkit-scrollbar { height: 10px; }
     .top-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
@@ -321,15 +320,20 @@
       </div>
 
       <div id="scheduleCard" class="bg-white rounded-2xl shadow-sm border border-slate-200">
-        <!-- 獨立置頂橫向捲軸拉桿（與表格同步，下滑時吸附在視窗最上方） -->
-        <div id="stickyScrollbarBar" class="sticky-scrollbar-bar px-3 pt-2.5 pb-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200 rounded-t-2xl flex items-center gap-2.5 shadow-sm">
-          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap" data-i18n="topScrollLabel">↔ 日期捲軸</span>
-          <div id="topScrollbar" class="top-scrollbar flex-1" onscroll="syncScrollFromTop()">
-            <div id="topScrollbarInner" class="top-scrollbar-inner"></div>
+        <!-- 置頂吸附區：日期捲軸 + 同步日期欄位表頭（下滑時始終完整顯示） -->
+        <div id="stickyScrollbarBar" class="sticky-dock border-b border-teal-900/40">
+          <div class="px-3 pt-2.5 pb-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200 rounded-t-2xl flex items-center gap-2.5">
+            <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap" data-i18n="topScrollLabel">↔ 日期捲軸</span>
+            <div id="topScrollbar" class="top-scrollbar flex-1" onscroll="syncScrollFromTop()">
+              <div id="topScrollbarInner" class="top-scrollbar-inner"></div>
+            </div>
+          </div>
+          <div id="headerScrollContainer" class="header-scroll-sync">
+            <table id="scheduleHeaderTable" class="border-collapse text-center text-xs sm:text-sm table-fixed"></table>
           </div>
         </div>
         <div id="scheduleScrollContainer" class="overflow-x-auto table-scroll rounded-b-2xl" onscroll="syncScrollFromTable()">
-          <table id="scheduleTable" class="w-full border-collapse text-center text-xs sm:text-sm"></table>
+          <table id="scheduleTable" class="border-collapse text-center text-xs sm:text-sm table-fixed"></table>
         </div>
       </div>
 
@@ -1263,80 +1267,107 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       return "text-slate-400";
     }
 
+    const COL_NAME_W = 110;
+    const COL_TYPE_W = 90;
+    const COL_DAY_W = 48;
+
+    function buildColGroupHtml(daysInMonth) {
+      let cg = `<colgroup><col style="width:${COL_NAME_W}px"><col style="width:${COL_TYPE_W}px">`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        cg += `<col style="width:${COL_DAY_W}px">`;
+      }
+      cg += "</colgroup>";
+      return cg;
+    }
+
     window.renderScheduleTable = function () {
       const ym = document.getElementById("scheduleMonth").value || "2026-12";
       const monthRecords = cloudState.schedules[ym] || {};
       const [year, month] = ym.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
+      const headerTable = document.getElementById("scheduleHeaderTable");
       const table = document.getElementById("scheduleTable");
       const wds = t("weekdays");
+      const totalWidth = COL_NAME_W + COL_TYPE_W + daysInMonth * COL_DAY_W;
 
-      let html = '<thead class="sticky-header-row"><tr class="bg-teal-900 text-white">';
-      html += `<th class="sticky-header-1 bg-teal-900 border border-teal-800 px-3 py-2.5 min-w-[110px] w-[110px] text-left">${t("colName")}</th>`;
-      html += `<th class="sticky-header-2 bg-teal-900 border border-teal-800 px-2.5 py-2.5 min-w-[100px] w-[100px] text-left">${t("colType")}</th>`;
+      let headHtml = buildColGroupHtml(daysInMonth) + '<thead><tr class="bg-teal-900 text-white">';
+      headHtml += `<th class="sticky-col-1 bg-teal-900 border border-teal-800 px-3 py-2.5 text-left">${t("colName")}</th>`;
+      headHtml += `<th class="sticky-col-2 bg-teal-900 border border-teal-800 px-2.5 py-2.5 text-left" style="left:${COL_NAME_W}px">${t("colType")}</th>`;
 
       for (let d = 1; d <= daysInMonth; d++) {
         const wd = new Date(year, month - 1, d).getDay();
         const isWeekend = wd === 0 || wd === 6;
         const bgClass = isWeekend ? "bg-rose-900 text-amber-100" : "bg-teal-900";
-        html += `<th class="${bgClass} border border-teal-800 px-2 py-2 min-w-[44px]">
-          <div class="font-bold text-sm">${d}</div>
-          <div class="text-[10px] font-normal opacity-85">${wds[wd]}</div>
+        headHtml += `<th class="${bgClass} border border-teal-800 px-1 py-2">
+          <div class="font-bold text-sm leading-tight">${d}</div>
+          <div class="text-[10px] font-normal opacity-85 leading-tight">${wds[wd]}</div>
         </th>`;
       }
-      html += '</tr></thead><tbody>';
+      headHtml += '</tr></thead>';
+      headerTable.style.width = `${totalWidth}px`;
+      headerTable.innerHTML = headHtml;
+
+      let bodyHtml = buildColGroupHtml(daysInMonth) + '<tbody>';
 
       cloudState.employees.forEach(emp => {
-        html += '<tr class="bg-white hover:bg-slate-50">';
-        html += `<td rowspan="2" class="sticky-col-1 bg-slate-50 border border-slate-200 px-3 py-2 font-bold text-slate-800 text-left align-middle">${emp}</td>`;
-        html += `<td class="sticky-col-2 bg-slate-50 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-slate-600 whitespace-nowrap">${t("rowScheduled")}</td>`;
+        bodyHtml += '<tr class="bg-white hover:bg-slate-50">';
+        bodyHtml += `<td rowspan="2" class="sticky-col-1 bg-slate-50 border border-slate-200 px-3 py-2 font-bold text-slate-800 text-left align-middle break-words">${emp}</td>`;
+        bodyHtml += `<td class="sticky-col-2 bg-slate-50 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-slate-600 whitespace-nowrap" style="left:${COL_NAME_W}px">${t("rowScheduled")}</td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const cell = monthRecords[emp]?.[String(d)];
           const mark = cell?.scheduled ? "●" : "";
-          html += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800">${mark}</td>`;
+          bodyHtml += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800">${mark}</td>`;
         }
-        html += '</tr>';
+        bodyHtml += '</tr>';
 
-        html += '<tr class="bg-teal-50/30 hover:bg-teal-50/60">';
-        html += `<td class="sticky-col-2 bg-teal-50/80 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-teal-900 whitespace-nowrap">${t("rowActual")}</td>`;
+        bodyHtml += '<tr class="bg-teal-50/30 hover:bg-teal-50/60">';
+        bodyHtml += `<td class="sticky-col-2 bg-teal-50/80 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-teal-900 whitespace-nowrap" style="left:${COL_NAME_W}px">${t("rowActual")}</td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const cell = monthRecords[emp]?.[String(d)];
           const actual = cell?.actual || "";
           const colorCls = getIconColorClass(actual);
           const safeEmp = emp.replace(/'/g, "\'");
-          html += `<td onclick="openEditModal('${ym}', '${safeEmp}', '${d}')"
+          bodyHtml += `<td onclick="openEditModal('${ym}', '${safeEmp}', '${d}')"
             title="${t("cellEditTitle")}"
             class="border border-slate-200 px-1 py-2 text-base cursor-pointer select-none hover:bg-teal-100/80 transition ${colorCls}">${actual}</td>`;
         }
-        html += '</tr>';
+        bodyHtml += '</tr>';
       });
 
-      html += '</tbody>';
-      table.innerHTML = html;
+      bodyHtml += '</tbody>';
+      table.style.width = `${totalWidth}px`;
+      table.innerHTML = bodyHtml;
       renderTodayLeaveBanner();
       updateTopScrollbarWidth();
     };
 
     let isSyncingScroll = false;
+    function applyHorizontalScroll(left) {
+      const topBar = document.getElementById("topScrollbar");
+      const headScroll = document.getElementById("headerScrollContainer");
+      const container = document.getElementById("scheduleScrollContainer");
+      if (topBar && topBar.scrollLeft !== left) topBar.scrollLeft = left;
+      if (headScroll && headScroll.scrollLeft !== left) headScroll.scrollLeft = left;
+      if (container && container.scrollLeft !== left) container.scrollLeft = left;
+    }
+
     window.syncScrollFromTop = function () {
       if (isSyncingScroll) return;
       const topBar = document.getElementById("topScrollbar");
-      const container = document.getElementById("scheduleScrollContainer");
-      if (!topBar || !container) return;
+      if (!topBar) return;
       isSyncingScroll = true;
-      container.scrollLeft = topBar.scrollLeft;
+      applyHorizontalScroll(topBar.scrollLeft);
       requestAnimationFrame(() => { isSyncingScroll = false; });
     };
 
     window.syncScrollFromTable = function () {
       if (isSyncingScroll) return;
-      const topBar = document.getElementById("topScrollbar");
       const container = document.getElementById("scheduleScrollContainer");
-      if (!topBar || !container) return;
+      if (!container) return;
       isSyncingScroll = true;
-      topBar.scrollLeft = container.scrollLeft;
+      applyHorizontalScroll(container.scrollLeft);
       requestAnimationFrame(() => { isSyncingScroll = false; });
     };
 
@@ -1344,7 +1375,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       const bar = document.getElementById("stickyScrollbarBar");
       const card = document.getElementById("scheduleCard");
       if (!bar || !card) return;
-      const barHeight = Math.round(bar.getBoundingClientRect().height) || 44;
+      const barHeight = Math.round(bar.getBoundingClientRect().height) || 88;
       card.style.setProperty("--sticky-header-top", `${barHeight}px`);
     }
 
@@ -1354,7 +1385,8 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       const table = document.getElementById("scheduleTable");
       if (!topBar || !inner || !table) return;
       inner.style.width = `${table.scrollWidth}px`;
-      topBar.scrollLeft = document.getElementById("scheduleScrollContainer")?.scrollLeft || 0;
+      const currentLeft = document.getElementById("scheduleScrollContainer")?.scrollLeft || 0;
+      applyHorizontalScroll(currentLeft);
       updateStickyOffsets();
     }
 
