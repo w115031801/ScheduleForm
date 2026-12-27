@@ -445,7 +445,7 @@
         scheduledMonthLabel: "排休月份",
         pickDatesLabel: "點選排休日期（可複選）",
         btnResetDates: "清除重選",
-        selectedDatesNone: "已選日期: <span class="font-semibold text-slate-800">無</span>",
+        selectedDatesNone: "已選日期: <span class='font-semibold text-slate-800'>無</span>",
         selectedDatesPrefix: (n) => `已選 ${n} 天: `,
         emergencyTypeLabel: "假別",
         optPersonal: "■ 事假",
@@ -560,7 +560,7 @@
         scheduledMonthLabel: "Bulan Cuti",
         pickDatesLabel: "Pilih Tanggal Cuti (bisa lebih dari satu)",
         btnResetDates: "Reset",
-        selectedDatesNone: "Tanggal terpilih: <span class="font-semibold text-slate-800">Belum ada</span>",
+        selectedDatesNone: "Tanggal terpilih: <span class='font-semibold text-slate-800'>Belum ada</span>",
         selectedDatesPrefix: (n) => `Terpilih ${n} hari: `,
         emergencyTypeLabel: "Jenis Cuti",
         optPersonal: "■ Cuti Pribadi",
@@ -762,8 +762,11 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       isSyncing = true;
       setSyncStatus("syncing");
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
-        const res = await fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" });
+        const res = await fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store", signal: controller.signal });
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
@@ -789,6 +792,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
           showFormFeedback(t("msgSynced"), "success");
         }
       } catch (err) {
+        clearTimeout(timeoutId);
         console.error("讀取雲端資料失敗:", err);
         setSyncStatus("error");
         if (showToast) {
