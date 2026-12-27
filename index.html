@@ -13,9 +13,10 @@
     }
     .sticky-col-1 { position: sticky; left: 0; z-index: 20; }
     .sticky-col-2 { position: sticky; left: 110px; z-index: 20; }
-    .sticky-header-row th { position: sticky; top: 0; z-index: 35; }
-    .sticky-header-1 { position: sticky; left: 0; top: 0; z-index: 45 !important; }
-    .sticky-header-2 { position: sticky; left: 110px; top: 0; z-index: 45 !important; }
+    .sticky-header-row th { position: sticky; top: var(--sticky-header-top, 0px); z-index: 35; }
+    .sticky-header-1 { position: sticky; left: 0; top: var(--sticky-header-top, 0px); z-index: 45 !important; }
+    .sticky-header-2 { position: sticky; left: 110px; top: var(--sticky-header-top, 0px); z-index: 45 !important; }
+    .sticky-scrollbar-bar { position: sticky; top: 0; z-index: 40; }
     .top-scrollbar { overflow-x: auto; overflow-y: hidden; height: 14px; }
     .top-scrollbar::-webkit-scrollbar { height: 10px; }
     .top-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
@@ -319,9 +320,9 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-visible">
-        <!-- 獨立置頂橫向捲軸拉桿（與表格同步） -->
-        <div class="px-3 pt-2.5 pb-1.5 bg-slate-50/90 border-b border-slate-200 rounded-t-2xl flex items-center gap-2.5">
+      <div id="scheduleCard" class="bg-white rounded-2xl shadow-sm border border-slate-200">
+        <!-- 獨立置頂橫向捲軸拉桿（與表格同步，下滑時吸附在視窗最上方） -->
+        <div id="stickyScrollbarBar" class="sticky-scrollbar-bar px-3 pt-2.5 pb-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200 rounded-t-2xl flex items-center gap-2.5 shadow-sm">
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap" data-i18n="topScrollLabel">↔ 日期捲軸</span>
           <div id="topScrollbar" class="top-scrollbar flex-1" onscroll="syncScrollFromTop()">
             <div id="topScrollbarInner" class="top-scrollbar-inner"></div>
@@ -784,6 +785,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
         renderEmployeeDropdown(prevSelected);
         renderScheduleTable();
         renderLogsTable();
+        requestAnimationFrame(updateStickyOffsets);
         if (currentMode === "reschedule") {
           renderOriginalScheduledChips();
         }
@@ -1338,6 +1340,14 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       requestAnimationFrame(() => { isSyncingScroll = false; });
     };
 
+    function updateStickyOffsets() {
+      const bar = document.getElementById("stickyScrollbarBar");
+      const card = document.getElementById("scheduleCard");
+      if (!bar || !card) return;
+      const barHeight = Math.round(bar.getBoundingClientRect().height) || 44;
+      card.style.setProperty("--sticky-header-top", `${barHeight}px`);
+    }
+
     function updateTopScrollbarWidth() {
       const topBar = document.getElementById("topScrollbar");
       const inner = document.getElementById("topScrollbarInner");
@@ -1345,6 +1355,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       if (!topBar || !inner || !table) return;
       inner.style.width = `${table.scrollWidth}px`;
       topBar.scrollLeft = document.getElementById("scheduleScrollContainer")?.scrollLeft || 0;
+      updateStickyOffsets();
     }
 
     function renderTodayLeaveBanner() {
@@ -1512,6 +1523,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       }, 20000);
 
       window.addEventListener("resize", updateTopScrollbarWidth);
+      window.addEventListener("scroll", updateStickyOffsets, { passive: true });
     });
   </script>
 </body>
