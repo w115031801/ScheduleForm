@@ -9,7 +9,31 @@
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background-color: #f1f5f9;
+      background-color: #fdf8f2;
+      background-image: radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .indo-header {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 55%, #6b1414 100%);
+      position: relative;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .indo-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.10;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 20px 20px, #fcd34d 2.2px, transparent 2.5px),
+        radial-gradient(circle at 0px 0px, #fcd34d 2.2px, transparent 2.5px),
+        radial-gradient(circle at 40px 0px, #fcd34d 2.2px, transparent 2.5px),
+        radial-gradient(circle at 0px 40px, #fcd34d 2.2px, transparent 2.5px),
+        radial-gradient(circle at 40px 40px, #fcd34d 2.2px, transparent 2.5px);
+      background-size: 40px 40px;
+    }
+    .today-col-bg {
+      background-color: rgba(254, 243, 199, 0.65) !important;
     }
     .sticky-col-1 { position: sticky; left: 0; z-index: 20; }
     .sticky-col-2 { position: sticky; left: 110px; z-index: 20; }
@@ -29,20 +53,20 @@
 <body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- 頂部導覽列 -->
-  <header class="bg-teal-900 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+  <header class="indo-header text-white shadow-lg">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex flex-wrap items-center justify-between lg:justify-start gap-3">
         <div>
           <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight" data-i18n="headerTitle">員工休假申請與雲端即時排班表（濱江工務所）</h1>
         </div>
         <!-- 雲端同步狀態指示燈 -->
         <div class="flex items-center gap-2">
-          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 text-amber-300 whitespace-nowrap">
+          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-950/70 border border-amber-500/40 text-amber-300 whitespace-nowrap">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncText">連線中...</span>
           </div>
           <button type="button" onclick="pullFromCloud(true)" id="btnSyncNow" data-i18n-title="syncNowTitle" title="立即重新同步雲端資料"
-            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-800 hover:bg-teal-700 text-teal-100 border border-teal-600 transition whitespace-nowrap cursor-pointer">
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white border border-amber-400/60 transition whitespace-nowrap cursor-pointer">
             ↻ <span data-i18n="syncBtn">同步</span>
           </button>
         </div>
@@ -50,30 +74,30 @@
 
       <!-- 右側：分頁切換 + 語言選擇器 -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-        <nav class="flex bg-teal-950/60 p-1 rounded-xl flex-1 sm:flex-initial">
+        <nav class="flex bg-red-950/60 border border-amber-500/30 p-1 rounded-xl flex-1 sm:flex-initial">
           <button type="button" id="tabBtnForm" onclick="switchTab('form')"
-            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer" data-i18n="tabForm">
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-amber-500 text-red-950 shadow cursor-pointer" data-i18n="tabForm">
             休假申請
           </button>
           <button type="button" id="tabBtnSchedule" onclick="switchTab('schedule')"
-            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer" data-i18n="tabSchedule">
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-amber-100/85 hover:text-white cursor-pointer" data-i18n="tabSchedule">
             排班休假總表
           </button>
           <button type="button" id="tabBtnReport" onclick="switchTab('report')"
-            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer" data-i18n="tabReport">
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-amber-100/85 hover:text-white cursor-pointer" data-i18n="tabReport">
             週出工回報
           </button>
         </nav>
 
         <!-- 右上角語言切換 -->
-        <div class="flex items-center justify-end gap-1.5 bg-teal-950/60 p-1 rounded-xl border border-teal-800/80 self-end sm:self-auto" role="group" aria-label="Language switcher">
-          <span class="text-xs px-1.5 text-teal-300 select-none">🌐</span>
+        <div class="flex items-center justify-end gap-1.5 bg-red-950/60 p-1 rounded-xl border border-amber-500/30 self-end sm:self-auto" role="group" aria-label="Language switcher">
+          <span class="text-xs px-1.5 text-amber-300 select-none">🌐</span>
           <button type="button" id="langBtnZh" onclick="setLanguage('zh')"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-teal-900 shadow-sm cursor-pointer">
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-sm cursor-pointer">
             中文
           </button>
           <button type="button" id="langBtnId" onclick="setLanguage('id')"
-            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-teal-200 hover:text-white cursor-pointer">
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-amber-100/85 hover:text-white cursor-pointer">
             Bahasa ID
           </button>
         </div>
@@ -99,7 +123,7 @@
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
             <select id="employeeSelect" onchange="onEmployeeChange()"
-              class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
+              class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none">
             </select>
             <div class="flex gap-2">
               <button type="button" id="btnToggleAddEmp" onclick="toggleAddEmployee()"
@@ -114,13 +138,13 @@
           </div>
 
           <!-- 新增員工輸入框 (預設隱藏) -->
-          <div id="addEmployeeBox" class="hidden mt-2 p-3 bg-teal-50 border border-teal-200 rounded-xl flex flex-col sm:flex-row gap-2">
+          <div id="addEmployeeBox" class="hidden mt-2 p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row gap-2">
             <input type="text" id="newEmployeeInput" data-i18n-placeholder="newEmpPlaceholder" placeholder="輸入新員工姓名"
               onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddEmployee();}"
               class="flex-1 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
             <div class="flex gap-2">
               <button type="button" id="btnConfirmAddEmp" onclick="confirmAddEmployee()"
-                class="flex-1 sm:flex-initial px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition cursor-pointer" data-i18n="btnConfirm">
+                class="flex-1 sm:flex-initial px-4 py-2 bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-sm font-semibold rounded-lg transition cursor-pointer" data-i18n="btnConfirm">
                 確認
               </button>
               <button type="button" onclick="toggleAddEmployee(false)"
@@ -140,7 +164,7 @@
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button type="button" id="modeBtnScheduled" onclick="setLeaveMode('scheduled')"
-              class="p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer">
+              class="p-3 rounded-xl border-2 border-amber-600 bg-amber-50 text-amber-950 text-left transition cursor-pointer">
               <div class="font-bold text-sm" data-i18n="modeScheduledTitle">● 正常排休</div>
               <div class="text-xs opacity-80" data-i18n="modeScheduledDesc">多日點選</div>
             </button>
@@ -164,7 +188,7 @@
               排休月份
             </label>
             <input type="month" id="scheduledMonth" value="2026-12" onchange="renderCalendarGrid()"
-              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
 
           <div>
@@ -172,7 +196,7 @@
               <label class="text-sm font-semibold text-slate-700" data-i18n="pickDatesLabel">
                 點選排休日期（可複選）
               </label>
-              <button type="button" onclick="clearSelectedDates()" class="text-xs text-teal-700 hover:underline font-medium cursor-pointer" data-i18n="btnResetDates">
+              <button type="button" onclick="clearSelectedDates()" class="text-xs text-red-800 hover:underline font-medium cursor-pointer" data-i18n="btnResetDates">
                 清除重選
               </button>
             </div>
@@ -199,7 +223,7 @@
               <span data-i18n="emergencyTypeLabel">假別</span> <span class="text-red-500">*</span>
             </label>
             <select id="emergencyType"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none">
               <option value="■" data-i18n="optPersonal">■ 事假</option>
               <option value="▲" data-i18n="optSick">▲ 病假</option>
               <option value="★" data-i18n="optOther">★ 公假或特休</option>
@@ -211,7 +235,7 @@
               <span data-i18n="emergencyDateLabel">請假日期</span> <span class="text-red-500">*</span>
             </label>
             <input type="date" id="emergencyDate" value="2026-12-28"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
 
           <div>
@@ -219,7 +243,7 @@
               請假事由
             </label>
             <textarea id="emergencyReason" rows="3" data-i18n-placeholder="emergencyReasonPlaceholder" placeholder="請簡述請假原因..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none"></textarea>
           </div>
         </div>
 
@@ -234,7 +258,7 @@
               查詢排休月份
             </label>
             <input type="month" id="rescheduleMonth" value="2026-12" onchange="renderOriginalScheduledChips()"
-              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
 
           <div>
@@ -243,7 +267,7 @@
             </label>
             <div id="originalScheduledChips" class="flex flex-wrap gap-2 mb-2"></div>
             <input type="date" id="rescheduleOldDate"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
 
           <div>
@@ -251,7 +275,7 @@
               <span data-i18n="rescheduleNewDateLabel">改休的新日期</span> <span class="text-red-500">*</span>
             </label>
             <input type="date" id="rescheduleNewDate"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
 
           <div>
@@ -259,14 +283,14 @@
               更改原因
             </label>
             <textarea id="rescheduleReason" rows="2" data-i18n-placeholder="rescheduleReasonPlaceholder" placeholder="例如：工地趕工調休..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none"></textarea>
           </div>
         </div>
 
         <!-- 送出按鈕與訊息提示 -->
         <div class="pt-2">
           <button type="button" id="submitBtn" onclick="submitLeaveForm()"
-            class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer" data-i18n="btnSubmit">
+            class="w-full py-3 px-4 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer" data-i18n="btnSubmit">
             送出申請並同步雲端
           </button>
           <div id="formFeedback" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
@@ -281,11 +305,11 @@
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="viewMonthLabel">檢視月份</label>
             <input type="month" id="scheduleMonth" value="2026-12" onchange="renderScheduleTable()"
-              class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </div>
           <div class="pt-5">
             <button type="button" onclick="exportCSV()"
-              class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-sm font-semibold transition shadow-sm cursor-pointer" data-i18n="btnExportCsv">
+              class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-[#4a1c1c] text-amber-50 text-sm font-semibold transition shadow-sm cursor-pointer" data-i18n="btnExportCsv">
               匯出 CSV
             </button>
           </div>
@@ -301,13 +325,13 @@
       </div>
 
       <!-- 今日休假員工快速清單 -->
-      <div id="todayLeaveBanner" class="bg-white rounded-2xl shadow-sm border border-teal-200 p-4 sm:p-5 space-y-2.5">
+      <div id="todayLeaveBanner" class="bg-white rounded-2xl shadow-sm border border-amber-200 p-4 sm:p-5 space-y-2.5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-amber-500"></span>
             <h3 class="text-sm sm:text-base font-bold text-slate-800">
               <span data-i18n="todayLeaveTitle">今日休假員工</span>
-              <span id="todayDateLabel" class="ml-1.5 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full"></span>
+              <span id="todayDateLabel" class="ml-1.5 text-xs font-semibold text-red-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full"></span>
             </h3>
           </div>
           <span id="todayLeaveCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">0</span>
@@ -325,7 +349,7 @@
 
       <div id="scheduleCard" class="bg-white rounded-2xl shadow-sm border border-slate-200">
         <!-- 置頂吸附區：日期捲軸 + 同步日期欄位表頭（下滑時始終完整顯示） -->
-        <div id="stickyScrollbarBar" class="sticky-dock border-b border-teal-900/40">
+        <div id="stickyScrollbarBar" class="sticky-dock border-b border-amber-700/30">
           <div class="px-3 pt-2.5 pb-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200 rounded-t-2xl flex items-center gap-2.5">
             <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap" data-i18n="topScrollLabel">↔ 日期捲軸</span>
             <div id="topScrollbar" class="top-scrollbar flex-1" onscroll="syncScrollFromTop()">
@@ -384,7 +408,7 @@
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">起始週三日期</label>
               <input type="date" id="reportStartDate" onchange="onReportStartDateChange()"
-                class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+                class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
             </div>
             <div class="flex items-end gap-1.5 pt-4">
               <button type="button" onclick="shiftReportWeek(-7)"
@@ -399,14 +423,14 @@
           </div>
         </div>
 
-        <div id="reportRangeBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
+        <div id="reportRangeBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-950 text-xs font-bold">
           區間：--
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-teal-900 text-white">
+              <tr class="bg-[#4a1c1c] text-amber-50">
                 <th class="py-2.5 px-3 font-semibold whitespace-nowrap rounded-tl-xl">日期</th>
                 <th class="py-2.5 px-3 font-semibold whitespace-nowrap text-center">在冊/休假</th>
                 <th class="py-2.5 px-3 font-semibold whitespace-nowrap text-center">出工人數</th>
@@ -424,13 +448,13 @@
             <label class="text-sm font-bold text-slate-800">回報文字預覽</label>
             <div class="flex items-center gap-2">
               <button type="button" id="btnCopyReport" onclick="copyReportText()"
-                class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                class="px-4 py-2 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer">
                 📋 複製回報文字
               </button>
             </div>
           </div>
           <textarea id="reportOutputText" rows="9" readonly
-            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-200"></textarea>
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-200"></textarea>
           <div id="reportCopyFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
         </div>
       </div>
@@ -452,7 +476,7 @@
           <span class="text-xs text-slate-400" data-i18n="modalOptClearTag">清除</span>
         </button>
         <button type="button" onclick="applyCellEdit('●')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-teal-50 text-sm font-semibold text-slate-900 transition cursor-pointer">
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 text-sm font-semibold text-slate-900 transition cursor-pointer">
           <span data-i18n="modalOptScheduled">● 排休 / 調休</span>
           <span class="text-base">●</span>
         </button>
@@ -739,11 +763,11 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       const btnZh = document.getElementById("langBtnZh");
       const btnId = document.getElementById("langBtnId");
       if (currentLang === "zh") {
-        btnZh.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-teal-900 shadow-sm cursor-pointer";
-        btnId.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-teal-200 hover:text-white cursor-pointer";
+        btnZh.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-sm cursor-pointer";
+        btnId.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-amber-100/85 hover:text-white cursor-pointer";
       } else {
-        btnId.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-teal-900 shadow-sm cursor-pointer";
-        btnZh.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-teal-200 hover:text-white cursor-pointer";
+        btnId.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-amber-950 shadow-sm cursor-pointer";
+        btnZh.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-amber-100/85 hover:text-white cursor-pointer";
       }
 
       // 靜態文字替換
@@ -819,7 +843,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       label.textContent = customText || defaultTextMap[state] || t("syncConnecting");
 
       dot.className = "w-2 h-2 rounded-full";
-      badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 whitespace-nowrap";
+      badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-950/70 border border-amber-500/40 whitespace-nowrap";
 
       if (state === "connected") {
         dot.classList.add("bg-emerald-400");
@@ -911,8 +935,8 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       const btnSched = document.getElementById("tabBtnSchedule");
       const btnReport = document.getElementById("tabBtnReport");
 
-      const activeCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
-      const idleCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+      const activeCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-amber-500 text-red-950 shadow cursor-pointer";
+      const idleCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-amber-100/85 hover:text-white cursor-pointer";
 
       formEl.classList.add("hidden");
       schedEl.classList.add("hidden");
@@ -1077,7 +1101,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
         const btnEl = document.getElementById(m.btn);
         const secEl = document.getElementById(m.sec);
         if (m.key === mode) {
-          btnEl.className = "p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer";
+          btnEl.className = "p-3 rounded-xl border-2 border-amber-600 bg-amber-50 text-amber-950 text-left transition cursor-pointer";
           secEl.classList.remove("hidden");
         } else {
           btnEl.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer";
@@ -1120,7 +1144,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
             btn.className = "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
           } else {
             selectedDates.add(dateStr);
-            btn.className = "py-3 rounded-xl border border-teal-600 bg-teal-600 text-white text-sm font-bold shadow-sm transition cursor-pointer";
+            btn.className = "py-3 rounded-xl border border-amber-600 bg-amber-500 text-red-950 text-sm font-bold shadow-sm transition cursor-pointer";
           }
           updateSelectedSummary();
         };
@@ -1139,7 +1163,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       if (sorted.length === 0) {
         summary.innerHTML = t("selectedDatesNone");
       } else {
-        summary.innerHTML = `${t("selectedDatesPrefix")(sorted.length)}<span class="font-semibold text-teal-700">${sorted.join(", ")}</span>`;
+        summary.innerHTML = `${t("selectedDatesPrefix")(sorted.length)}<span class="font-semibold text-red-800">${sorted.join(", ")}</span>`;
       }
     }
 
@@ -1177,7 +1201,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
         const chip = document.createElement("button");
         chip.type = "button";
         chip.textContent = `${ym.split("-")[1]}/${d} ●`;
-        chip.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-300 hover:bg-teal-600 hover:text-white transition cursor-pointer";
+        chip.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-red-900 border border-teal-300 hover:bg-amber-500 hover:text-white transition cursor-pointer";
         chip.onclick = () => {
           document.getElementById("rescheduleOldDate").value = fullDate;
         };
@@ -1378,15 +1402,25 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       const wds = t("weekdays");
       const totalWidth = COL_NAME_W + COL_TYPE_W + daysInMonth * COL_DAY_W;
 
-      let headHtml = buildColGroupHtml(daysInMonth) + '<thead><tr class="bg-teal-900 text-white">';
-      headHtml += `<th class="sticky-col-1 bg-teal-900 border border-teal-800 px-3 py-2.5 text-left">${t("colName")}</th>`;
-      headHtml += `<th class="sticky-col-2 bg-teal-900 border border-teal-800 px-2.5 py-2.5 text-left" style="left:${COL_NAME_W}px">${t("colType")}</th>`;
+      let headHtml = buildColGroupHtml(daysInMonth) + '<thead><tr class="bg-[#4a1c1c] text-amber-50">';
+      headHtml += `<th class="sticky-col-1 bg-teal-900 border border-[#6b2a2a] px-3 py-2.5 text-left">${t("colName")}</th>`;
+      headHtml += `<th class="sticky-col-2 bg-teal-900 border border-[#6b2a2a] px-2.5 py-2.5 text-left" style="left:${COL_NAME_W}px">${t("colType")}</th>`;
+
+      const nowToday = new Date();
+      const todayYm = `${nowToday.getFullYear()}-${String(nowToday.getMonth() + 1).padStart(2, "0")}`;
+      const todayDay = nowToday.getDate();
+      const isCurrentYm = (ym === todayYm);
+      const todayTagText = currentLang === "id" ? "HARI INI" : "今日";
 
       for (let d = 1; d <= daysInMonth; d++) {
         const wd = new Date(year, month - 1, d).getDay();
         const isWeekend = wd === 0 || wd === 6;
-        const bgClass = isWeekend ? "bg-rose-900 text-amber-100" : "bg-teal-900";
-        headHtml += `<th class="${bgClass} border border-teal-800 px-1 py-2">
+        const isToday = isCurrentYm && d === todayDay;
+        const bgClass = isToday
+          ? "bg-amber-400 text-red-950 ring-2 ring-inset ring-amber-200"
+          : (isWeekend ? "bg-rose-900 text-amber-100" : "bg-[#4a1c1c] text-amber-50");
+        headHtml += `<th class="${bgClass} border border-[#6b2a2a] px-1 py-1.5 relative">
+          ${isToday ? `<div class="text-[8px] font-extrabold tracking-tight bg-red-900 text-amber-200 rounded px-0.5 leading-tight mb-0.5">${todayTagText}</div>` : ""}
           <div class="font-bold text-sm leading-tight">${d}</div>
           <div class="text-[10px] font-normal opacity-85 leading-tight">${wds[wd]}</div>
         </th>`;
@@ -1405,21 +1439,23 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
         for (let d = 1; d <= daysInMonth; d++) {
           const cell = monthRecords[emp]?.[String(d)];
           const mark = cell?.scheduled ? "●" : "";
-          bodyHtml += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800">${mark}</td>`;
+          const isToday = isCurrentYm && d === todayDay;
+          bodyHtml += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800 ${isToday ? 'today-col-bg' : ''}">${mark}</td>`;
         }
         bodyHtml += '</tr>';
 
-        bodyHtml += '<tr class="bg-teal-50/30 hover:bg-teal-50/60">';
-        bodyHtml += `<td class="sticky-col-2 bg-teal-50/80 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-teal-900 whitespace-nowrap" style="left:${COL_NAME_W}px">${t("rowActual")}</td>`;
+        bodyHtml += '<tr class="bg-amber-50/30 hover:bg-amber-50/70">';
+        bodyHtml += `<td class="sticky-col-2 bg-amber-50/70 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-amber-950 whitespace-nowrap" style="left:${COL_NAME_W}px">${t("rowActual")}</td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const cell = monthRecords[emp]?.[String(d)];
           const actual = cell?.actual || "";
           const colorCls = getIconColorClass(actual);
           const safeEmp = emp.replace(/'/g, "\'");
+          const isToday = isCurrentYm && d === todayDay;
           bodyHtml += `<td onclick="openEditModal('${ym}', '${safeEmp}', '${d}')"
             title="${t("cellEditTitle")}"
-            class="border border-slate-200 px-1 py-2 text-base cursor-pointer select-none hover:bg-teal-100/80 transition ${colorCls}">${actual}</td>`;
+            class="border border-slate-200 px-1 py-2 text-base cursor-pointer select-none hover:bg-amber-100/80 transition ${colorCls} ${isToday ? 'today-col-bg' : ''}">${actual}</td>`;
         }
         bodyHtml += '</tr>';
       });
@@ -1496,7 +1532,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
 
       const monthRecords = cloudState.schedules[ym] || {};
       const iconMeta = {
-        "●": { text: t("legendScheduled"), cls: "bg-teal-50 text-teal-900 border-teal-300" },
+        "●": { text: t("legendScheduled"), cls: "bg-amber-50 text-amber-950 border-teal-300" },
         "▲": { text: t("legendSick"), cls: "bg-red-50 text-red-700 border-red-300" },
         "■": { text: t("legendPersonal"), cls: "bg-blue-50 text-blue-700 border-blue-300" },
         "★": { text: t("legendOther"), cls: "bg-amber-50 text-amber-800 border-amber-300" }
@@ -1573,7 +1609,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
           <td class="py-2.5 px-3 whitespace-nowrap">
             <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${item.category || "-"}</span>
           </td>
-          <td class="py-2.5 px-3 font-medium text-teal-800">${item.detail || "-"}</td>
+          <td class="py-2.5 px-3 font-medium text-red-900">${item.detail || "-"}</td>
           <td class="py-2.5 px-3 text-slate-600">${item.reason || "-"}</td>
           <td class="py-2.5 px-3 text-right">
             <button type="button" onclick="deleteLogItem('${item.id}')"
@@ -1766,18 +1802,18 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
           <td class="py-2.5 px-3 text-center text-xs text-slate-500 whitespace-nowrap">
             ${stats.total} / <span class="text-rose-600 font-semibold">${stats.off}</span>
           </td>
-          <td class="py-2.5 px-3 text-center font-bold text-teal-800 whitespace-nowrap">
+          <td class="py-2.5 px-3 text-center font-bold text-red-900 whitespace-nowrap">
             ${stats.working} 人
           </td>
           <td class="py-2 px-3 text-center">
             <input type="number" min="0" value="${safeCount}" placeholder="0"
               oninput="updateReportAssist('${iso}', 'count', this.value)"
-              class="w-16 text-center rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-16 text-center rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </td>
           <td class="py-2 px-3">
             <input type="text" value="${safeVendor}" placeholder="例如：弘佾"
               oninput="updateReportAssist('${iso}', 'vendor', this.value)"
-              class="w-full min-w-[140px] rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+              class="w-full min-w-[140px] rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-200 outline-none" />
           </td>
         </tr>`;
       }).join("");
@@ -1810,7 +1846,24 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
 
     window.pullFromCloud = pullFromCloud;
 
+    function initDefaultTodayDates() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const ym = `${y}-${m}`;
+      const ymd = `${y}-${m}-${d}`;
+      ["scheduledMonth", "rescheduleMonth", "scheduleMonth"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = ym;
+      });
+      const emDate = document.getElementById("emergencyDate");
+      if (emDate) emDate.value = ymd;
+      initReportDefaultWednesday();
+    }
+
     window.addEventListener("DOMContentLoaded", function () {
+      initDefaultTodayDates();
       applyLanguageUI();
       renderCalendarGrid();
       pullFromCloud(false);
