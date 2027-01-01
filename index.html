@@ -59,6 +59,10 @@
             class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer" data-i18n="tabSchedule">
             排班休假總表
           </button>
+          <button type="button" id="tabBtnReport" onclick="switchTab('report')"
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer" data-i18n="tabReport">
+            週出工回報
+          </button>
         </nav>
 
         <!-- 右上角語言切換 -->
@@ -367,6 +371,71 @@
       </div>
     </section>
 
+
+    <!-- ==================== 分頁 3：週出工回報（週三～下週二） ==================== -->
+    <section id="tabReport" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">每週出工人數統計（週三～下週二）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">自動依排班表總人數扣除當日「實休」（無實休紀錄則看排休）計算，可填寫協助廠商與人數後一鍵複製回報。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">起始週三日期</label>
+              <input type="date" id="reportStartDate" onchange="onReportStartDateChange()"
+                class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+            </div>
+            <div class="flex items-end gap-1.5 pt-4">
+              <button type="button" onclick="shiftReportWeek(-7)"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer">
+                ← 上週
+              </button>
+              <button type="button" onclick="shiftReportWeek(7)"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition cursor-pointer">
+                下週 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportRangeBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
+          區間：--
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-teal-900 text-white">
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap rounded-tl-xl">日期</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap text-center">在冊/休假</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap text-center">出工人數</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap text-center">協助人數</th>
+                <th class="py-2.5 px-3 font-semibold rounded-tr-xl">協助廠商</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- 一鍵複製回報文字區 -->
+        <div class="pt-2 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-sm font-bold text-slate-800">回報文字預覽</label>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnCopyReport" onclick="copyReportText()"
+                class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                📋 複製回報文字
+              </button>
+            </div>
+          </div>
+          <textarea id="reportOutputText" rows="9" readonly
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-mono leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-200"></textarea>
+          <div id="reportCopyFeedback" class="hidden p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- 手動編輯「實休」狀態快速彈出視窗 -->
@@ -431,6 +500,7 @@
         syncError: "連線失敗",
         tabForm: "休假申請",
         tabSchedule: "排班休假總表",
+        tabReport: "週出工回報",
         formTitle: "填寫休假申請",
         formSubtitle: "送出後將即時同步至雲端，所有裝置的排班總表皆會立即更新。",
         empNameLabel: "員工姓名",
@@ -546,6 +616,7 @@
         syncError: "Gagal Terhubung",
         tabForm: "Pengajuan Cuti",
         tabSchedule: "Jadwal Cuti",
+        tabReport: "Laporan Mingguan",
         formTitle: "Formulir Pengajuan Cuti",
         formSubtitle: "Setelah dikirim, data akan disinkronkan ke cloud dan jadwal di semua perangkat langsung diperbarui.",
         empNameLabel: "Nama Karyawan",
@@ -789,6 +860,7 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
         renderEmployeeDropdown(prevSelected);
         renderScheduleTable();
         renderLogsTable();
+        if (document.getElementById("tabReport") && !document.getElementById("tabReport").classList.contains("hidden")) { renderWeeklyReport(); }
         requestAnimationFrame(updateStickyOffsets);
         if (currentMode === "reschedule") {
           renderOriginalScheduledChips();
@@ -834,21 +906,37 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
     window.switchTab = function (tab) {
       const formEl = document.getElementById("tabForm");
       const schedEl = document.getElementById("tabSchedule");
+      const reportEl = document.getElementById("tabReport");
       const btnForm = document.getElementById("tabBtnForm");
       const btnSched = document.getElementById("tabBtnSchedule");
+      const btnReport = document.getElementById("tabBtnReport");
+
+      const activeCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
+      const idleCls = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+
+      formEl.classList.add("hidden");
+      schedEl.classList.add("hidden");
+      reportEl.classList.add("hidden");
+      btnForm.className = idleCls;
+      btnSched.className = idleCls;
+      btnReport.className = idleCls;
 
       if (tab === "form") {
         formEl.classList.remove("hidden");
-        schedEl.classList.add("hidden");
-        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
-        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
-      } else {
-        formEl.classList.add("hidden");
+        btnForm.className = activeCls;
+      } else if (tab === "schedule") {
         schedEl.classList.remove("hidden");
-        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
-        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+        btnSched.className = activeCls;
         renderScheduleTable();
         renderLogsTable();
+        requestAnimationFrame(updateStickyOffsets);
+      } else {
+        reportEl.classList.remove("hidden");
+        btnReport.className = activeCls;
+        if (!document.getElementById("reportStartDate").value) {
+          initReportDefaultWednesday();
+        }
+        renderWeeklyReport();
       }
     };
 
@@ -1541,6 +1629,183 @@ Catatan: Karyawan akan dihapus dari daftar & tabel jadwal di cloud.`,
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    };
+
+
+    // ==================== 週出工回報（每週三～下週二） ====================
+    const REPORT_WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+    let reportAssistData = {};
+    try {
+      reportAssistData = JSON.parse(localStorage.getItem("weeklyReportAssistV1") || "{}");
+    } catch (e) {
+      reportAssistData = {};
+    }
+
+    function saveReportAssistData() {
+      try {
+        localStorage.setItem("weeklyReportAssistV1", JSON.stringify(reportAssistData));
+      } catch (e) {}
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function initReportDefaultWednesday() {
+      const now = new Date();
+      const day = now.getDay(); // 0=日..3=三..6=六
+      const diffToWed = (day >= 3) ? (day - 3) : (day + 4);
+      const wed = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToWed);
+      const input = document.getElementById("reportStartDate");
+      if (input) input.value = formatDateISO(wed);
+    }
+
+    window.onReportStartDateChange = function () {
+      renderWeeklyReport();
+    };
+
+    window.shiftReportWeek = function (deltaDays) {
+      const input = document.getElementById("reportStartDate");
+      if (!input.value) initReportDefaultWednesday();
+      const [y, m, d] = input.value.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      input.value = formatDateISO(dt);
+      renderWeeklyReport();
+    };
+
+    function getDayAttendanceStats(dt) {
+      const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      const dayKey = String(dt.getDate());
+      const monthRecords = cloudState.schedules[ym] || {};
+      const total = cloudState.employees.length;
+      let off = 0;
+
+      cloudState.employees.forEach(emp => {
+        const cell = monthRecords[emp]?.[dayKey];
+        if (!cell) return;
+        const actual = (cell.actual || "").trim();
+        if (actual) {
+          off += 1;
+        } else if (cell.scheduled) {
+          off += 1;
+        }
+      });
+
+      const working = Math.max(0, total - off);
+      return { total, off, working };
+    }
+
+    window.updateReportAssist = function (dateIso, field, value) {
+      if (!reportAssistData[dateIso]) {
+        reportAssistData[dateIso] = { count: "", vendor: "" };
+      }
+      reportAssistData[dateIso][field] = value;
+      saveReportAssistData();
+      updateReportOutputText();
+    };
+
+    function getCurrentReportDates() {
+      const input = document.getElementById("reportStartDate");
+      if (!input || !input.value) initReportDefaultWednesday();
+      const [y, m, d] = document.getElementById("reportStartDate").value.split("-").map(Number);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        list.push(new Date(y, m - 1, d + i));
+      }
+      return list;
+    }
+
+    function updateReportOutputText() {
+      const dates = getCurrentReportDates();
+      const first = dates[0];
+      const last = dates[6];
+      const header = `${first.getMonth() + 1}/${first.getDate()}－${last.getMonth() + 1}/${last.getDate()}`;
+      document.getElementById("reportRangeBadge").textContent = `區間：${header}`;
+
+      const lines = [header];
+      dates.forEach(dt => {
+        const iso = formatDateISO(dt);
+        const wd = REPORT_WEEKDAYS_ZH[dt.getDay()];
+        const stats = getDayAttendanceStats(dt);
+        const assist = reportAssistData[iso] || { count: "", vendor: "" };
+        const countStr = String(assist.count || "").trim();
+        const vendorStr = String(assist.vendor || "").trim();
+
+        let line = `${dt.getMonth() + 1}/${dt.getDate()}（${wd}）：${stats.working} 人`;
+        if (countStr || vendorStr) {
+          const c = countStr ? `${countStr}人協助` : "協助";
+          line += ` (${c}${vendorStr})`;
+        }
+        lines.push(line);
+      });
+
+      document.getElementById("reportOutputText").value = lines.join("\n");
+    }
+
+    window.renderWeeklyReport = function () {
+      const tbody = document.getElementById("reportTableBody");
+      if (!tbody) return;
+      const dates = getCurrentReportDates();
+
+      tbody.innerHTML = dates.map(dt => {
+        const iso = formatDateISO(dt);
+        const wd = REPORT_WEEKDAYS_ZH[dt.getDay()];
+        const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+        const stats = getDayAttendanceStats(dt);
+        const assist = reportAssistData[iso] || { count: "", vendor: "" };
+        const safeCount = String(assist.count || "").replace(/"/g, "&quot;");
+        const safeVendor = String(assist.vendor || "").replace(/"/g, "&quot;");
+
+        return `<tr class="hover:bg-slate-50 ${isWeekend ? 'bg-rose-50/40' : 'bg-white'}">
+          <td class="py-2.5 px-3 font-bold whitespace-nowrap ${isWeekend ? 'text-rose-700' : 'text-slate-800'}">
+            ${dt.getMonth() + 1}/${dt.getDate()}（${wd}）
+          </td>
+          <td class="py-2.5 px-3 text-center text-xs text-slate-500 whitespace-nowrap">
+            ${stats.total} / <span class="text-rose-600 font-semibold">${stats.off}</span>
+          </td>
+          <td class="py-2.5 px-3 text-center font-bold text-teal-800 whitespace-nowrap">
+            ${stats.working} 人
+          </td>
+          <td class="py-2 px-3 text-center">
+            <input type="number" min="0" value="${safeCount}" placeholder="0"
+              oninput="updateReportAssist('${iso}', 'count', this.value)"
+              class="w-16 text-center rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${safeVendor}" placeholder="例如：弘佾"
+              oninput="updateReportAssist('${iso}', 'vendor', this.value)"
+              class="w-full min-w-[140px] rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </td>
+        </tr>`;
+      }).join("");
+
+      updateReportOutputText();
+    };
+
+    window.copyReportText = async function () {
+      const textarea = document.getElementById("reportOutputText");
+      const feedback = document.getElementById("reportCopyFeedback");
+      const text = textarea.value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          textarea.select();
+          document.execCommand("copy");
+        }
+        feedback.textContent = "✓ 已複製回報文字，可直接貼上 LINE 或訊息傳給公司。";
+        feedback.classList.remove("hidden");
+        setTimeout(() => feedback.classList.add("hidden"), 3500);
+      } catch (err) {
+        textarea.select();
+        document.execCommand("copy");
+        feedback.textContent = "✓ 已選取並嘗試複製，若未成功請按 Ctrl+C 手動複製。";
+        feedback.classList.remove("hidden");
+        setTimeout(() => feedback.classList.add("hidden"), 3500);
+      }
     };
 
     window.pullFromCloud = pullFromCloud;
